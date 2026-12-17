@@ -11,7 +11,7 @@
 
 Definir as regras de recebimento, armazenamento, leitura, extração, validação, correção e controle de documentos utilizados no processo de conciliação financeira do NexaPay.
 
-O módulo deve permitir que documentos fiscais e boletos sejam processados com rastreabilidade, preservando os arquivos originais e garantindo que nenhuma decisão financeira dependa exclusivamente de agentes de IA.
+O módulo deve permitir que documentos fiscais e boletos sejam processados com rastreabilidade, preservando os arquivos originais e garantindo que nenhuma decisão sobre a conciliação dependa exclusivamente de agentes de IA. O NexaPay valida e analisa obrigações representadas por esses documentos, mas não executa pagamentos.
 
 ## 2. Escopo
 
@@ -31,6 +31,8 @@ Formatos aceitos inicialmente:
 O suporte efetivo a cada formato depende do tipo de documento e da capacidade de extração correspondente.
 
 **Limite inicial:** 10 MB por arquivo, com possibilidade de configuração futura.
+
+**Limite funcional:** o boleto é tratado como documento de uma obrigação financeira. A extração de linha digitável, código de barras, vencimento e instruções serve à identificação e validação documental; o sistema não utiliza esses dados para iniciar ou executar pagamentos.
 
 ## 3. Regras de negócio
 
@@ -162,7 +164,7 @@ O suporte efetivo a cada formato depende do tipo de documento e da capacidade de
 - Data de vencimento.
 - Juros e multa, quando informados.
 - Descontos e abatimentos, quando informados.
-- Instruções de pagamento.
+- Instruções e condições financeiras descritas no boleto.
 
 **Importante:** A obrigatoriedade e a disponibilidade dos campos podem variar conforme o tipo de boleto e o padrão utilizado. A especificação definitiva deverá considerar os padrões bancários aplicáveis.
 
@@ -315,8 +317,7 @@ O suporte efetivo a cada formato depende do tipo de documento e da capacidade de
 | Empresas e fornecedores | Identificação das partes envolvidas |
 | Pedidos de compra | Associação entre NFS-e e pedido |
 | Conciliação | Comparação de dados e valores |
-| Aprovações | Revisão humana de divergências |
-| Pagamentos | Utilização de documentos aprovados no fluxo financeiro |
+| Aprovações | Decisão humana sobre o resultado da conciliação e suas divergências |
 | Agentes de IA | Extração, classificação e identificação de inconsistências |
 | Auditoria | Registro de operações e histórico |
 
@@ -373,7 +374,8 @@ Nenhum dado financeiro real ou documento pessoal de terceiros deverá ser utiliz
 - **Orquestrador:** coordenação, validação de respostas e encaminhamento de falhas.
 
 Os agentes não podem:
-- Aprovar documentos financeiramente.
+- Decidir pela aprovação, rejeição ou devolução de conciliações,
+  responsabilidade exclusiva do Aprovador Financeiro.
 - Alterar regras determinísticas do backend.
 - Ignorar falhas de validação.
 - Excluir ou sobrescrever documentos originais.
@@ -401,4 +403,4 @@ Uma regra somente poderá ser considerada VALIDADA quando:
 - Não apresentar falhas críticas conhecidas.
 - Tiver passado pela regressão dos módulos impactados.
 
-**Princípio final:** O documento original é a evidência de origem. A extração por IA é uma interpretação dos dados. A validação determinística do backend e as decisões dos usuários autorizados controlam o fluxo financeiro.
+**Princípio final:** O documento original é a evidência de origem. A extração por IA é uma interpretação dos dados. A validação determinística do backend e as decisões dos usuários autorizados controlam a análise e a conciliação da obrigação. A aprovação interna não executa nem confirma pagamento.

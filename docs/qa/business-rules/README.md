@@ -13,16 +13,26 @@ Padrões:
 - RN-DOC: Documentos
 - RN-PED: Pedidos de compra
 - RN-CON: Conciliação
-- RN-PAG: Pagamentos
 - RN-APR: Aprovações
 - RN-EMP: Empresas e fornecedores
 - RN-SEG: Segurança e permissões
 - RN-AI: Inteligência artificial
 - RN-INT: Integrações
 
-Exemplo: RN-PAG-001.
+Exemplo: RN-DOC-001.
 
-## 3. Estrutura obrigatória de cada regra
+## 3. Limites do escopo
+
+O catálogo cobre cadastros, documentos fiscais (NFS-e), boletos, pedidos de compra,
+conciliação, divergências, aprovações e segurança. O NexaPay valida e analisa
+obrigações financeiras, mas não inicia, agenda, autoriza, executa, confirma ou
+estorna pagamentos. Não há módulo de execução de pagamentos nem integração
+bancária transacional no escopo da PoC.
+
+A aprovação registrada no sistema é uma decisão interna sobre a conciliação
+e a obrigação analisada; não equivale à autorização ou liquidação bancária.
+
+## 4. Estrutura obrigatória de cada regra
 
 - Identificador:
 - Nome:
@@ -45,7 +55,7 @@ Exemplo: RN-PAG-001.
 - Status:
 - Histórico de alterações:
 
-## 4. Cenários obrigatórios de QA
+## 5. Cenários obrigatórios de QA
 
 Toda regra deve possuir, quando aplicável:
 
@@ -54,7 +64,7 @@ Toda regra deve possuir, quando aplicável:
 3. Limites: valores mínimos, máximos e fronteiras.
 4. Exceções: falhas, inconsistências e situações especiais.
 
-## 5. Rastreabilidade
+## 6. Rastreabilidade
 
 Cada regra deve estar vinculada a:
 
@@ -66,7 +76,7 @@ Cada regra deve estar vinculada a:
 - Avaliação do agente de IA, quando aplicável.
 - Evidências dos resultados.
 
-## 6. Ciclo de vida
+## 7. Ciclo de vida
 
 Status permitidos:
 
@@ -78,7 +88,7 @@ Status permitidos:
 - BLOQUEADA
 - DESCONTINUADA
 
-## 7. Controle de alterações
+## 8. Controle de alterações
 
 Toda alteração deve registrar:
 
@@ -92,10 +102,11 @@ Toda alteração deve registrar:
 
 Alterações de regras devem passar pela suíte de testes de regressão antes da promoção para produção.
 
-## 8. Princípios
+## 9. Princípios
 
 - Nenhuma regra financeira deve depender exclusivamente de decisão de IA.
 - O backend Laravel é responsável pela aplicação determinística das regras.
-- Agentes de IA não possuem autoridade para aprovar pagamentos.
+- Somente o Aprovador Financeiro possui autoridade para aprovar,
+  rejeitar ou devolver conciliações.
 - Toda decisão financeira relevante deve possuir rastreabilidade.
 - Nenhuma regra deve ser considerada validada sem evidências de QA.
