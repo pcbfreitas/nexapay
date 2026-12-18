@@ -1,0 +1,1895 @@
+===== MIGRATIONS =====
+
+===== database/migrations/0001_01_01_000000_create_users_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
+
+===== database/migrations/0001_01_01_000001_create_cache_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cache', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->bigInteger('expiration')->index();
+        });
+
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->bigInteger('expiration')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cache');
+        Schema::dropIfExists('cache_locks');
+    }
+};
+
+===== database/migrations/0001_01_01_000002_create_jobs_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedSmallInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->string('name');
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->longText('failed_job_ids');
+            $table->mediumText('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+        });
+
+        Schema::create('failed_jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('uuid')->unique();
+            $table->string('connection');
+            $table->string('queue');
+            $table->longText('payload');
+            $table->longText('exception');
+            $table->timestamp('failed_at')->useCurrent();
+
+            $table->index(['connection', 'queue', 'failed_at']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('jobs');
+        Schema::dropIfExists('job_batches');
+        Schema::dropIfExists('failed_jobs');
+    }
+};
+
+===== database/migrations/2026_12_16_173619_add_is_active_to_users_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->boolean('is_active')
+                ->default(true)
+                ->after('password');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('is_active');
+        });
+    }
+};
+===== database/migrations/2026_12_16_173620_create_companies_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('companies', function (Blueprint $table) {
+            $table->id();
+            $table->string('legal_name', 255);
+            $table->string('trade_name', 255)->nullable();
+            $table->char('cnpj', 14)->unique();
+            $table->string('email', 255)->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('address', 500)->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('companies');
+    }
+};
+===== database/migrations/2026_12_16_173621_create_roles_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100);
+            $table->string('slug', 100)->unique();
+            $table->string('description', 255)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('roles');
+    }
+};
+===== database/migrations/2026_12_16_173622_create_permissions_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('permissions', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100);
+            $table->string('slug', 120)->unique();
+            $table->string('description', 255)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('permissions');
+    }
+};
+===== database/migrations/2026_12_16_173623_create_memberships_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('memberships', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('company_id')
+                ->constrained('companies')
+                ->restrictOnDelete();
+
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->restrictOnDelete();
+
+            $table->foreignId('role_id')
+                ->constrained('roles')
+                ->restrictOnDelete();
+
+            $table->string('status', 20)->default('pending');
+
+            $table->timestamp('invited_at')->nullable();
+            $table->timestamp('activated_at')->nullable();
+            $table->timestamp('revoked_at')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'user_id'],
+                'memberships_company_user_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'memberships_company_id_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'status'],
+                'memberships_company_status_index'
+            );
+        });
+
+        DB::statement("
+            ALTER TABLE memberships
+            ADD CONSTRAINT memberships_status_check
+            CHECK (status IN ('pending', 'active', 'revoked'))
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('memberships');
+    }
+};
+===== database/migrations/2026_12_16_173624_create_role_permissions_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('role_permissions', function (Blueprint $table) {
+            $table->foreignId('role_id')
+                ->constrained('roles')
+                ->cascadeOnDelete();
+
+            $table->foreignId('permission_id')
+                ->constrained('permissions')
+                ->cascadeOnDelete();
+
+            $table->primary(
+                ['role_id', 'permission_id'],
+                'role_permissions_primary'
+            );
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('role_permissions');
+    }
+};
+===== database/migrations/2026_12_17_121824_create_suppliers_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('suppliers', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+
+            $table->string('legal_name', 255);
+            $table->string('trade_name', 255)->nullable();
+
+            $table->string('document_number', 14);
+
+            $table->string('email', 255)->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('address', 500)->nullable();
+
+            $table->boolean('is_active')->default(true);
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'document_number'],
+                'suppliers_company_document_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'suppliers_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'is_active'],
+                'suppliers_company_active_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('suppliers');
+    }
+};
+===== database/migrations/2026_12_17_122645_create_purchase_orders_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('purchase_orders', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('supplier_id');
+
+            $table->string('order_number', 50);
+
+            $table->date('issue_date');
+            $table->date('expected_delivery_date')->nullable();
+
+            $table->decimal('total_amount', 15, 2);
+
+            $table->string('status', 20)->default('draft');
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'order_number'],
+                'purchase_orders_company_number_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'purchase_orders_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'status'],
+                'purchase_orders_company_status_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'supplier_id'],
+                'purchase_orders_company_supplier_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('suppliers')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE purchase_orders
+            ADD CONSTRAINT purchase_orders_status_check
+            CHECK (status IN (
+                'draft',
+                'open',
+                'partially_received',
+                'completed',
+                'cancelled'
+            ))
+        ");
+
+        DB::statement("
+            ALTER TABLE purchase_orders
+            ADD CONSTRAINT purchase_orders_total_amount_check
+            CHECK (total_amount >= 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('purchase_orders');
+    }
+};
+===== database/migrations/2026_12_17_123715_create_purchase_order_items_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('purchase_order_items', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('purchase_order_id');
+
+            $table->string('description', 255);
+
+            $table->decimal('quantity', 15, 4);
+            $table->decimal('unit_price', 15, 4);
+            $table->decimal('total_amount', 15, 2);
+
+            $table->timestamps();
+
+            $table->index(
+                ['company_id', 'purchase_order_id'],
+                'purchase_order_items_company_order_index'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'purchase_order_items_company_id_unique'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'purchase_order_id'],
+                'purchase_order_items_company_order_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('purchase_orders')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE purchase_order_items
+            ADD CONSTRAINT purchase_order_items_quantity_check
+            CHECK (quantity > 0)
+        ");
+
+        DB::statement("
+            ALTER TABLE purchase_order_items
+            ADD CONSTRAINT purchase_order_items_unit_price_check
+            CHECK (unit_price >= 0)
+        ");
+
+        DB::statement("
+            ALTER TABLE purchase_order_items
+            ADD CONSTRAINT purchase_order_items_total_amount_check
+            CHECK (total_amount >= 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('purchase_order_items');
+    }
+};
+===== database/migrations/2026_12_17_124403_create_documents_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('documents', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('supplier_id')->nullable();
+
+            $table->string('document_type', 20);
+
+            $table->string('document_number', 100)->nullable();
+
+            $table->date('issue_date')->nullable();
+
+            $table->decimal('total_amount', 15, 2)->nullable();
+
+            $table->string('status', 30)->default('received');
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'id', 'document_type'],
+                'documents_company_id_type_unique'
+            );
+
+            $table->index(
+                ['company_id', 'status'],
+                'documents_company_status_index'
+            );
+
+            $table->index(
+                ['company_id', 'document_type'],
+                'documents_company_type_index'
+            );
+
+            $table->index(
+                ['company_id', 'supplier_id'],
+                'documents_company_supplier_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'supplier_id'],
+                'documents_company_supplier_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('suppliers')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE documents
+            ADD CONSTRAINT documents_type_check
+            CHECK (document_type IN ('nfse', 'boleto'))
+        ");
+
+        DB::statement("
+            ALTER TABLE documents
+            ADD CONSTRAINT documents_status_check
+            CHECK (status IN (
+                'received',
+                'processing',
+                'pending_correction',
+                'ready_for_reconciliation',
+                'cancelled'
+            ))
+        ");
+
+        DB::statement("
+            ALTER TABLE documents
+            ADD CONSTRAINT documents_total_amount_check
+            CHECK (total_amount IS NULL OR total_amount >= 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('documents');
+    }
+};
+===== database/migrations/2026_12_17_124900_repair_documents_key_for_versions.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::dropIfExists('document_versions');
+
+        Schema::table('documents', function (Blueprint $table) {
+            $table->unique(
+                ['company_id', 'id'],
+                'documents_company_id_unique'
+            );
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('documents', function (Blueprint $table) {
+            $table->dropUnique('documents_company_id_unique');
+        });
+    }
+};
+===== database/migrations/2026_12_17_125023_create_document_versions_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('document_versions', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('document_id');
+            $table->unsignedBigInteger('uploaded_by_user_id')->nullable();
+
+            $table->unsignedInteger('version_number');
+
+            $table->string('file_path', 500);
+            $table->string('original_filename', 255);
+            $table->string('mime_type', 100);
+            $table->unsignedBigInteger('file_size');
+
+            $table->char('checksum', 64);
+
+            $table->timestamp('created_at')->useCurrent();
+
+            $table->unique(
+                ['company_id', 'document_id', 'version_number'],
+                'document_versions_document_version_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'document_versions_company_id_unique'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'document_id'],
+                'document_versions_company_document_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('documents')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'uploaded_by_user_id'],
+                'document_versions_company_uploader_foreign'
+            )
+                ->references(['company_id', 'user_id'])
+                ->on('memberships')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE document_versions
+            ADD CONSTRAINT document_versions_version_number_check
+            CHECK (version_number > 0)
+        ");
+
+        DB::statement("
+            ALTER TABLE document_versions
+            ADD CONSTRAINT document_versions_file_size_check
+            CHECK (file_size > 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('document_versions');
+    }
+};
+===== database/migrations/2026_12_17_131012_create_nfse_documents_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('nfse_documents', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('document_id');
+            $table->string('document_type', 20)->default('nfse');
+
+            $table->string('access_key', 100)->nullable();
+            $table->string('series', 20)->nullable();
+            $table->string('verification_code', 100)->nullable();
+
+            $table->date('competence_date')->nullable();
+
+            $table->string('service_code', 50)->nullable();
+            $table->text('service_description')->nullable();
+
+            $table->decimal('iss_rate', 7, 4)->nullable();
+            $table->decimal('iss_amount', 15, 2)->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'document_id'],
+                'nfse_documents_company_document_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'nfse_documents_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'access_key'],
+                'nfse_documents_company_access_key_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'document_id', 'document_type'],
+                'nfse_documents_document_type_foreign'
+            )
+                ->references(['company_id', 'id', 'document_type'])
+                ->on('documents')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE nfse_documents
+            ADD CONSTRAINT nfse_documents_iss_rate_check
+            CHECK (iss_rate IS NULL OR (iss_rate >= 0 AND iss_rate <= 100))
+        ");
+
+        DB::statement("
+            ALTER TABLE nfse_documents
+            ADD CONSTRAINT nfse_documents_iss_amount_check
+            CHECK (iss_amount IS NULL OR iss_amount >= 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('nfse_documents');
+    }
+};
+===== database/migrations/2026_12_17_131450_create_boleto_documents_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('boleto_documents', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('document_id');
+            $table->string('document_type', 20)->default('boleto');
+
+            $table->string('barcode', 100)->nullable();
+            $table->string('digitable_line', 100)->nullable();
+
+            $table->string('beneficiary_name', 255)->nullable();
+            $table->string('beneficiary_document', 14)->nullable();
+
+            $table->string('our_number', 50)->nullable();
+
+            $table->date('due_date')->nullable();
+
+            $table->decimal('discount_amount', 15, 2)->nullable();
+            $table->decimal('interest_amount', 15, 2)->nullable();
+            $table->decimal('fine_amount', 15, 2)->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'document_id'],
+                'boleto_documents_company_document_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'boleto_documents_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'barcode'],
+                'boleto_documents_company_barcode_index'
+            );
+
+            $table->index(
+                ['company_id', 'digitable_line'],
+                'boleto_documents_company_digitable_line_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'document_id', 'document_type'],
+                'boleto_documents_document_type_foreign'
+            )
+                ->references(['company_id', 'id', 'document_type'])
+                ->on('documents')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE boleto_documents
+            ADD CONSTRAINT boleto_documents_document_type_check
+            CHECK (document_type = 'boleto')
+        ");
+
+        DB::statement("
+            ALTER TABLE boleto_documents
+            ADD CONSTRAINT boleto_documents_discount_check
+            CHECK (discount_amount IS NULL OR discount_amount >= 0)
+        ");
+
+        DB::statement("
+            ALTER TABLE boleto_documents
+            ADD CONSTRAINT boleto_documents_interest_check
+            CHECK (interest_amount IS NULL OR interest_amount >= 0)
+        ");
+
+        DB::statement("
+            ALTER TABLE boleto_documents
+            ADD CONSTRAINT boleto_documents_fine_check
+            CHECK (fine_amount IS NULL OR fine_amount >= 0)
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('boleto_documents');
+    }
+};
+===== database/migrations/2026_12_17_132652_add_document_type_check_to_nfse_documents_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        DB::statement("
+            ALTER TABLE nfse_documents
+            ADD CONSTRAINT nfse_documents_document_type_check
+            CHECK (document_type = 'nfse')
+        ");
+    }
+
+    public function down(): void
+    {
+        DB::statement("
+            ALTER TABLE nfse_documents
+            DROP CHECK nfse_documents_document_type_check
+        ");
+    }
+};
+===== database/migrations/2026_12_17_132817_create_reconciliations_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('reconciliations', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+
+            $table->string('status', 20)->default('pending');
+            $table->string('result', 30)->nullable();
+
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'id'],
+                'reconciliations_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'status'],
+                'reconciliations_company_status_index'
+            );
+
+            $table->index(
+                ['company_id', 'created_at'],
+                'reconciliations_company_created_at_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE reconciliations
+            ADD CONSTRAINT reconciliations_status_check
+            CHECK (status IN (
+                'pending',
+                'processing',
+                'completed',
+                'failed'
+            ))
+        ");
+
+        DB::statement("
+            ALTER TABLE reconciliations
+            ADD CONSTRAINT reconciliations_result_check
+            CHECK (
+                result IS NULL OR result IN (
+                    'matched',
+                    'with_alerts',
+                    'with_blockers',
+                    'manual_review'
+                )
+            )
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reconciliations');
+    }
+};
+===== database/migrations/2026_12_17_132931_create_reconciliation_items_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('reconciliation_items', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('reconciliation_id');
+
+            $table->unsignedBigInteger('purchase_order_id')->nullable();
+            $table->unsignedBigInteger('nfse_document_id')->nullable();
+            $table->unsignedBigInteger('boleto_document_id')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'id'],
+                'reconciliation_items_company_id_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'reconciliation_id', 'purchase_order_id'],
+                'reconciliation_items_order_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'reconciliation_id', 'nfse_document_id'],
+                'reconciliation_items_nfse_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'reconciliation_id', 'boleto_document_id'],
+                'reconciliation_items_boleto_unique'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'reconciliation_id'],
+                'reconciliation_items_reconciliation_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('reconciliations')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'purchase_order_id'],
+                'reconciliation_items_purchase_order_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('purchase_orders')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'nfse_document_id'],
+                'reconciliation_items_nfse_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('nfse_documents')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'boleto_document_id'],
+                'reconciliation_items_boleto_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('boleto_documents')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE reconciliation_items
+            ADD CONSTRAINT reconciliation_items_exactly_one_source_check
+            CHECK (
+                (
+                    purchase_order_id IS NOT NULL
+                    AND nfse_document_id IS NULL
+                    AND boleto_document_id IS NULL
+                )
+                OR
+                (
+                    purchase_order_id IS NULL
+                    AND nfse_document_id IS NOT NULL
+                    AND boleto_document_id IS NULL
+                )
+                OR
+                (
+                    purchase_order_id IS NULL
+                    AND nfse_document_id IS NULL
+                    AND boleto_document_id IS NOT NULL
+                )
+            )
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reconciliation_items');
+    }
+};
+===== database/migrations/2026_12_17_133300_add_reconciliation_key_to_reconciliation_items_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('reconciliation_items', function (Blueprint $table) {
+            $table->unique(
+                ['company_id', 'id', 'reconciliation_id'],
+                'reconciliation_items_company_id_reconciliation_unique'
+            );
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('reconciliation_items', function (Blueprint $table) {
+            $table->dropUnique(
+                'reconciliation_items_company_id_reconciliation_unique'
+            );
+        });
+    }
+};
+===== database/migrations/2026_12_17_133310_create_reconciliation_discrepancies_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('reconciliation_discrepancies', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('reconciliation_id');
+            $table->unsignedBigInteger('reconciliation_item_id')->nullable();
+
+            $table->string('rule_code', 100);
+            $table->string('type', 50);
+            $table->string('severity', 20);
+            $table->string('status', 30)->default('open');
+
+            $table->text('description');
+
+            $table->text('expected_value')->nullable();
+            $table->text('actual_value')->nullable();
+
+            $table->text('resolution_notes')->nullable();
+
+            $table->unsignedBigInteger('resolved_by_user_id')->nullable();
+            $table->timestamp('resolved_at')->nullable();
+
+            $table->timestamps();
+
+            $table->unique(
+                ['company_id', 'id'],
+                'reconciliation_discrepancies_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'reconciliation_id', 'severity'],
+                'reconciliation_discrepancies_severity_index'
+            );
+
+            $table->index(
+                ['company_id', 'reconciliation_id', 'status'],
+                'reconciliation_discrepancies_status_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'reconciliation_id'],
+                'reconciliation_discrepancies_reconciliation_foreign'
+            )
+                ->references(['company_id', 'id'])
+                ->on('reconciliations')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'reconciliation_item_id', 'reconciliation_id'],
+                'reconciliation_discrepancies_item_foreign'
+            )
+                ->references(['company_id', 'id', 'reconciliation_id'])
+                ->on('reconciliation_items')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'resolved_by_user_id'],
+                'reconciliation_discrepancies_resolved_by_foreign'
+            )
+                ->references(['company_id', 'user_id'])
+                ->on('memberships')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE reconciliation_discrepancies
+            ADD CONSTRAINT reconciliation_discrepancies_severity_check
+            CHECK (severity IN ('alert', 'blocker'))
+        ");
+
+        DB::statement("
+            ALTER TABLE reconciliation_discrepancies
+            ADD CONSTRAINT reconciliation_discrepancies_status_check
+            CHECK (status IN ('open', 'resolved', 'ignored'))
+        ");
+
+        DB::statement("
+            ALTER TABLE reconciliation_discrepancies
+            ADD CONSTRAINT reconciliation_discrepancies_resolution_check
+            CHECK (
+                (
+                    status = 'open'
+                    AND resolved_at IS NULL
+                    AND resolved_by_user_id IS NULL
+                )
+                OR
+                (
+                    status IN ('resolved', 'ignored')
+                    AND resolved_at IS NOT NULL
+                    AND resolved_by_user_id IS NOT NULL
+                )
+            )
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reconciliation_discrepancies');
+    }
+};
+===== database/migrations/2026_12_17_133803_create_approvals_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('approvals', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('reconciliation_id');
+
+            $table->unsignedBigInteger('requested_by_user_id');
+            $table->unsignedBigInteger('decided_by_user_id')->nullable();
+
+            $table->string('status', 30)->default('pending');
+
+            $table->text('request_notes')->nullable();
+            $table->text('decision_notes')->nullable();
+
+            $table->timestamp('requested_at');
+            $table->timestamp('decided_at')->nullable();
+
+            $table->timestamps();
+
+            // Uma solicitação por execução de reconciliação.
+            $table->unique(
+                ['company_id', 'reconciliation_id'],
+                'approvals_company_reconciliation_unique'
+            );
+
+            $table->unique(
+                ['company_id', 'id'],
+                'approvals_company_id_unique'
+            );
+
+            $table->index(
+                ['company_id', 'status'],
+                'approvals_company_status_index'
+            );
+
+            $table->index(
+                ['company_id', 'requested_at'],
+                'approvals_company_requested_at_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'reconciliation_id']
+            )
+                ->references(['company_id', 'id'])
+                ->on('reconciliations')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'requested_by_user_id']
+            )
+                ->references(['company_id', 'user_id'])
+                ->on('memberships')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'decided_by_user_id']
+            )
+                ->references(['company_id', 'user_id'])
+                ->on('memberships')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE approvals
+            ADD CONSTRAINT approvals_status_check
+            CHECK (
+                status IN (
+                    'pending',
+                    'approved',
+                    'rejected',
+                    'returned_for_correction'
+                )
+            )
+        ");
+
+        DB::statement("
+            ALTER TABLE approvals
+            ADD CONSTRAINT approvals_decision_check
+            CHECK (
+                (
+                    status = 'pending'
+                    AND decided_by_user_id IS NULL
+                    AND decided_at IS NULL
+                )
+                OR
+                (
+                    status IN (
+                        'approved',
+                        'rejected',
+                        'returned_for_correction'
+                    )
+                    AND decided_by_user_id IS NOT NULL
+                    AND decided_at IS NOT NULL
+                )
+            )
+        ");
+
+        DB::statement("
+            ALTER TABLE approvals
+            ADD CONSTRAINT approvals_decision_notes_check
+            CHECK (
+                status NOT IN ('rejected', 'returned_for_correction')
+                OR (
+                    decision_notes IS NOT NULL
+                    AND CHAR_LENGTH(TRIM(decision_notes)) > 0
+                )
+            )
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('approvals');
+    }
+};
+===== database/migrations/2026_12_17_133937_create_audit_logs_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('audit_logs', function (Blueprint $table) {
+            $table->id();
+
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('user_id')->nullable();
+
+            $table->string('actor_type', 30);
+            $table->string('action', 100);
+
+            $table->string('entity_type', 100);
+            $table->unsignedBigInteger('entity_id');
+
+            $table->json('old_values')->nullable();
+            $table->json('new_values')->nullable();
+            $table->json('metadata')->nullable();
+
+            $table->string('ip_address', 45)->nullable();
+            $table->string('user_agent', 500)->nullable();
+
+            $table->timestamp('created_at')->useCurrent();
+
+            $table->index(
+                ['company_id', 'created_at'],
+                'audit_logs_company_created_at_index'
+            );
+
+            $table->index(
+                ['company_id', 'user_id', 'created_at'],
+                'audit_logs_company_user_created_at_index'
+            );
+
+            $table->index(
+                ['company_id', 'entity_type', 'entity_id'],
+                'audit_logs_company_entity_index'
+            );
+
+            $table->index(
+                ['company_id', 'action', 'created_at'],
+                'audit_logs_company_action_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+
+            $table->foreign(
+                ['company_id', 'user_id']
+            )
+                ->references(['company_id', 'user_id'])
+                ->on('memberships')
+                ->restrictOnDelete();
+        });
+
+        DB::statement("
+            ALTER TABLE audit_logs
+            ADD CONSTRAINT audit_logs_actor_type_check
+            CHECK (
+                actor_type IN ('user', 'system', 'agent')
+            )
+        ");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('audit_logs');
+    }
+};
+===== database/migrations/2026_12_17_134129_create_notifications_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('notifications', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+
+            $table->unsignedBigInteger('company_id');
+
+            $table->string('type');
+            $table->morphs('notifiable');
+
+            $table->text('data');
+            $table->timestamp('read_at')->nullable();
+
+            $table->timestamps();
+
+            $table->index(
+                ['company_id', 'created_at'],
+                'notifications_company_created_at_index'
+            );
+
+            $table->index(
+                ['company_id', 'read_at'],
+                'notifications_company_read_at_index'
+            );
+
+            $table->foreign('company_id')
+                ->references('id')
+                ->on('companies')
+                ->restrictOnDelete();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('notifications');
+    }
+};
+===== SEEDERS =====
+
+===== database/seeders/DatabaseSeeder.php =====
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        $this->call([
+            RoleSeeder::class,
+            PermissionSeeder::class,
+            RolePermissionSeeder::class,
+        ]);
+    }
+}
+===== database/seeders/PermissionSeeder.php =====
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class PermissionSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $permissions = [
+            [
+                'name' => 'Visualizar empresas',
+                'slug' => 'companies.view',
+                'description' => 'Permite visualizar os dados da empresa.',
+            ],
+            [
+                'name' => 'Gerenciar empresas',
+                'slug' => 'companies.manage',
+                'description' => 'Permite gerenciar os dados da empresa.',
+            ],
+            [
+                'name' => 'Visualizar usuários',
+                'slug' => 'users.view',
+                'description' => 'Permite visualizar usuários da empresa.',
+            ],
+            [
+                'name' => 'Gerenciar usuários',
+                'slug' => 'users.manage',
+                'description' => 'Permite gerenciar usuários da empresa.',
+            ],
+            [
+                'name' => 'Gerenciar vínculos',
+                'slug' => 'memberships.manage',
+                'description' => 'Permite gerenciar os vínculos dos usuários com a empresa.',
+            ],
+            [
+                'name' => 'Visualizar fornecedores',
+                'slug' => 'suppliers.view',
+                'description' => 'Permite visualizar fornecedores.',
+            ],
+            [
+                'name' => 'Criar fornecedores',
+                'slug' => 'suppliers.create',
+                'description' => 'Permite cadastrar fornecedores.',
+            ],
+            [
+                'name' => 'Atualizar fornecedores',
+                'slug' => 'suppliers.update',
+                'description' => 'Permite atualizar fornecedores.',
+            ],
+            [
+                'name' => 'Visualizar pedidos de compra',
+                'slug' => 'purchase_orders.view',
+                'description' => 'Permite visualizar pedidos de compra.',
+            ],
+            [
+                'name' => 'Criar pedidos de compra',
+                'slug' => 'purchase_orders.create',
+                'description' => 'Permite cadastrar pedidos de compra.',
+            ],
+            [
+                'name' => 'Atualizar pedidos de compra',
+                'slug' => 'purchase_orders.update',
+                'description' => 'Permite atualizar pedidos de compra.',
+            ],
+            [
+                'name' => 'Visualizar documentos',
+                'slug' => 'documents.view',
+                'description' => 'Permite visualizar documentos.',
+            ],
+            [
+                'name' => 'Enviar documentos',
+                'slug' => 'documents.upload',
+                'description' => 'Permite enviar documentos.',
+            ],
+            [
+                'name' => 'Atualizar documentos',
+                'slug' => 'documents.update',
+                'description' => 'Permite corrigir dados de documentos.',
+            ],
+            [
+                'name' => 'Visualizar conciliações',
+                'slug' => 'reconciliation.view',
+                'description' => 'Permite visualizar conciliações.',
+            ],
+            [
+                'name' => 'Executar conciliações',
+                'slug' => 'reconciliation.execute',
+                'description' => 'Permite executar conciliações.',
+            ],
+            [
+                'name' => 'Visualizar divergências',
+                'slug' => 'discrepancies.view',
+                'description' => 'Permite visualizar divergências identificadas.',
+            ],
+            [
+                'name' => 'Resolver divergências',
+                'slug' => 'discrepancies.resolve',
+                'description' => 'Permite tratar divergências identificadas.',
+            ],
+            [
+                'name' => 'Visualizar aprovações',
+                'slug' => 'approvals.view',
+                'description' => 'Permite visualizar solicitações de aprovação.',
+            ],
+            [
+                'name' => 'Decidir aprovações',
+                'slug' => 'approvals.decide',
+                'description' => 'Permite aprovar, rejeitar ou devolver documentos para correção.',
+            ],
+            [
+                'name' => 'Visualizar registros de auditoria',
+                'slug' => 'audit_logs.view',
+                'description' => 'Permite consultar o histórico de auditoria.',
+            ],
+        ];
+
+        foreach ($permissions as $permission) {
+            $now = now();
+
+            $existingPermission = DB::table('permissions')
+                ->where('slug', $permission['slug'])
+                ->exists();
+
+            if ($existingPermission) {
+                DB::table('permissions')
+                    ->where('slug', $permission['slug'])
+                    ->update([
+                        'name' => $permission['name'],
+                        'description' => $permission['description'],
+                        'updated_at' => $now,
+                    ]);
+
+                continue;
+            }
+
+            DB::table('permissions')->insert([
+                'name' => $permission['name'],
+                'slug' => $permission['slug'],
+                'description' => $permission['description'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+    }
+}
+===== database/seeders/RolePermissionSeeder.php =====
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+class RolePermissionSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $rolePermissions = [
+            'admin' => [
+                'companies.view',
+                'companies.manage',
+                'users.view',
+                'users.manage',
+                'memberships.manage',
+                'suppliers.view',
+                'purchase_orders.view',
+                'documents.view',
+                'reconciliation.view',
+                'discrepancies.view',
+                'approvals.view',
+                'audit_logs.view',
+            ],
+
+            'financial_operator' => [
+                'companies.view',
+                'suppliers.view',
+                'suppliers.create',
+                'suppliers.update',
+                'purchase_orders.view',
+                'purchase_orders.create',
+                'purchase_orders.update',
+                'documents.view',
+                'documents.upload',
+                'documents.update',
+                'reconciliation.view',
+                'reconciliation.execute',
+                'discrepancies.view',
+                'discrepancies.resolve',
+                'approvals.view',
+            ],
+
+            'financial_approver' => [
+                'companies.view',
+                'suppliers.view',
+                'purchase_orders.view',
+                'documents.view',
+                'reconciliation.view',
+                'discrepancies.view',
+                'approvals.view',
+                'approvals.decide',
+            ],
+        ];
+
+        DB::transaction(function () use ($rolePermissions) {
+            foreach ($rolePermissions as $roleSlug => $permissionSlugs) {
+                $role = DB::table('roles')
+                    ->where('slug', $roleSlug)
+                    ->first();
+
+                if (!$role) {
+                    throw new RuntimeException(
+                        "Perfil não encontrado: {$roleSlug}"
+                    );
+                }
+
+                $permissions = DB::table('permissions')
+                    ->whereIn('slug', $permissionSlugs)
+                    ->pluck('id')
+                    ->all();
+
+                if (count($permissions) !== count($permissionSlugs)) {
+                    throw new RuntimeException(
+                        "Uma ou mais permissões não foram encontradas para {$roleSlug}."
+                    );
+                }
+
+                DB::table('role_permissions')
+                    ->where('role_id', $role->id)
+                    ->delete();
+
+                $records = array_map(
+                    fn ($permissionId) => [
+                        'role_id' => $role->id,
+                        'permission_id' => $permissionId,
+                    ],
+                    $permissions
+                );
+
+                DB::table('role_permissions')->insert($records);
+            }
+        });
+    }
+}
+===== database/seeders/RoleSeeder.php =====
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class RoleSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $roles = [
+            [
+                'name' => 'Administrador',
+                'slug' => 'admin',
+                'description' => 'Administra a empresa e seus usuários.',
+            ],
+            [
+                'name' => 'Operador Financeiro',
+                'slug' => 'financial_operator',
+                'description' => 'Gerencia fornecedores, pedidos e documentos financeiros.',
+            ],
+            [
+                'name' => 'Aprovador Financeiro',
+                'slug' => 'financial_approver',
+                'description' => 'Analisa divergências e decide sobre aprovações financeiras.',
+            ],
+        ];
+
+        foreach ($roles as $role) {
+            $now = now();
+
+            $existingRole = DB::table('roles')
+                ->where('slug', $role['slug'])
+                ->exists();
+
+            if ($existingRole) {
+                DB::table('roles')
+                    ->where('slug', $role['slug'])
+                    ->update([
+                        'name' => $role['name'],
+                        'description' => $role['description'],
+                        'updated_at' => $now,
+                    ]);
+
+                continue;
+            }
+
+            DB::table('roles')->insert([
+                'name' => $role['name'],
+                'slug' => $role['slug'],
+                'description' => $role['description'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+    }
+}

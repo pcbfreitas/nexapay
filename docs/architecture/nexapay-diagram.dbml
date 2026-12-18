@@ -1,0 +1,525 @@
+Table "approvals" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "reconciliation_id" "bigint unsigned" [not null]
+  "requested_by_user_id" "bigint unsigned" [not null]
+  "decided_by_user_id" "bigint unsigned"
+  "status" varchar(30) [not null, default: 'pending']
+  "request_notes" text
+  "decision_notes" text
+  "requested_at" timestamp [not null]
+  "decided_at" timestamp
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (requested_at, company_id) [type: btree, name: "approvals_company_requested_at_index"]
+    (status, company_id) [type: btree, name: "approvals_company_status_index"]
+    (company_id, id) [unique, name: "approvals_company_id_unique"]
+    (company_id, reconciliation_id) [unique, name: "approvals_company_reconciliation_unique"]
+  }
+}
+
+Table "audit_logs" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "user_id" "bigint unsigned"
+  "actor_type" varchar(30) [not null]
+  "action" varchar(100) [not null]
+  "entity_type" varchar(100) [not null]
+  "entity_id" "bigint unsigned" [not null]
+  "old_values" json
+  "new_values" json
+  "metadata" json
+  "ip_address" varchar(45)
+  "user_agent" varchar(500)
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+
+  Indexes {
+    (company_id, action, created_at) [type: btree, name: "audit_logs_company_action_index"]
+    (company_id, created_at) [type: btree, name: "audit_logs_company_created_at_index"]
+    (company_id, entity_type, entity_id) [type: btree, name: "audit_logs_company_entity_index"]
+    (company_id, user_id, created_at) [type: btree, name: "audit_logs_company_user_created_at_index"]
+  }
+}
+
+Table "boleto_documents" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "document_id" "bigint unsigned" [not null]
+  "document_type" varchar(20) [not null, default: 'boleto']
+  "barcode" varchar(100)
+  "digitable_line" varchar(100)
+  "beneficiary_name" varchar(255)
+  "beneficiary_document" varchar(14)
+  "our_number" varchar(50)
+  "due_date" date
+  "discount_amount" decimal(15,2)
+  "interest_amount" decimal(15,2)
+  "fine_amount" decimal(15,2)
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (company_id, barcode) [type: btree, name: "boleto_documents_company_barcode_index"]
+    (company_id, digitable_line) [type: btree, name: "boleto_documents_company_digitable_line_index"]
+    (company_id, document_id) [unique, name: "boleto_documents_company_document_unique"]
+    (company_id, id) [unique, name: "boleto_documents_company_id_unique"]
+  }
+}
+
+Table "cache" {
+  "key" varchar(255) [pk, not null]
+  "value" mediumtext [not null]
+  "expiration" bigint [not null]
+
+  Indexes {
+    expiration [type: btree, name: "cache_expiration_index"]
+  }
+}
+
+Table "cache_locks" {
+  "key" varchar(255) [pk, not null]
+  "owner" varchar(255) [not null]
+  "expiration" bigint [not null]
+
+  Indexes {
+    expiration [type: btree, name: "cache_locks_expiration_index"]
+  }
+}
+
+Table "companies" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "legal_name" varchar(255) [not null]
+  "trade_name" varchar(255)
+  "cnpj" char(14) [unique, not null]
+  "email" varchar(255)
+  "phone" varchar(20)
+  "address" varchar(500)
+  "is_active" tinyint(1) [not null, default: 1]
+  "created_at" timestamp
+  "updated_at" timestamp
+}
+
+Table "document_versions" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "document_id" "bigint unsigned" [not null]
+  "uploaded_by_user_id" "bigint unsigned"
+  "version_number" "int unsigned" [not null]
+  "file_path" varchar(500) [not null]
+  "original_filename" varchar(255) [not null]
+  "mime_type" varchar(100) [not null]
+  "file_size" "bigint unsigned" [not null]
+  "checksum" char(64) [not null]
+  "created_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (company_id, id) [unique, name: "document_versions_company_id_unique"]
+    (company_id, document_id, version_number) [unique, name: "document_versions_document_version_unique"]
+  }
+}
+
+Table "documents" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "supplier_id" "bigint unsigned"
+  "document_type" varchar(20) [not null]
+  "document_number" varchar(100)
+  "issue_date" date
+  "total_amount" decimal(15,2)
+  "status" varchar(30) [not null, default: 'received']
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (company_id, status) [type: btree, name: "documents_company_status_index"]
+    (company_id, supplier_id) [type: btree, name: "documents_company_supplier_index"]
+    (company_id, document_type) [type: btree, name: "documents_company_type_index"]
+    (company_id, id, document_type) [unique, name: "documents_company_id_type_unique"]
+    (company_id, id) [unique, name: "documents_company_id_unique"]
+  }
+}
+
+Table "failed_jobs" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "uuid" varchar(255) [unique, not null]
+  "connection" varchar(255) [not null]
+  "queue" varchar(255) [not null]
+  "payload" longtext [not null]
+  "exception" longtext [not null]
+  "failed_at" timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    (connection, queue, failed_at) [type: btree, name: "failed_jobs_connection_queue_failed_at_index"]
+  }
+}
+
+Table "job_batches" {
+  "id" varchar(255) [pk, not null]
+  "name" varchar(255) [not null]
+  "total_jobs" int [not null]
+  "pending_jobs" int [not null]
+  "failed_jobs" int [not null]
+  "failed_job_ids" longtext [not null]
+  "options" mediumtext
+  "cancelled_at" int
+  "created_at" int [not null]
+  "finished_at" int
+}
+
+Table "jobs" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "queue" varchar(255) [not null]
+  "payload" longtext [not null]
+  "attempts" "smallint unsigned" [not null]
+  "reserved_at" "int unsigned"
+  "available_at" "int unsigned" [not null]
+  "created_at" "int unsigned" [not null]
+
+  Indexes {
+    queue [type: btree, name: "jobs_queue_index"]
+  }
+}
+
+Table "memberships" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "user_id" "bigint unsigned" [not null]
+  "role_id" "bigint unsigned" [not null]
+  "status" varchar(20) [not null, default: 'pending']
+  "invited_at" timestamp
+  "activated_at" timestamp
+  "revoked_at" timestamp
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, status) [type: btree, name: "memberships_company_status_index"]
+    (company_id, id) [unique, name: "memberships_company_id_id_unique"]
+    (company_id, user_id) [unique, name: "memberships_company_user_unique"]
+  }
+}
+
+Table "migrations" {
+  "id" "int unsigned" [pk, not null, increment]
+  "migration" varchar(255) [not null]
+  "batch" int [not null]
+}
+
+Table "nfse_documents" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "document_id" "bigint unsigned" [not null]
+  "document_type" varchar(20) [not null, default: 'nfse']
+  "access_key" varchar(100)
+  "series" varchar(20)
+  "verification_code" varchar(100)
+  "competence_date" date
+  "service_code" varchar(50)
+  "service_description" text
+  "iss_rate" decimal(7,4)
+  "iss_amount" decimal(15,2)
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (company_id, access_key) [type: btree, name: "nfse_documents_company_access_key_index"]
+    (company_id, document_id) [unique, name: "nfse_documents_company_document_unique"]
+    (company_id, id) [unique, name: "nfse_documents_company_id_unique"]
+  }
+}
+
+Table "notifications" {
+  "id" char(36) [pk, not null]
+  "company_id" "bigint unsigned" [not null]
+  "type" varchar(255) [not null]
+  "notifiable_type" varchar(255) [not null]
+  "notifiable_id" "bigint unsigned" [not null]
+  "data" text [not null]
+  "read_at" timestamp
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, created_at) [type: btree, name: "notifications_company_created_at_index"]
+    (company_id, read_at) [type: btree, name: "notifications_company_read_at_index"]
+    (notifiable_type, notifiable_id) [type: btree, name: "notifications_notifiable_type_notifiable_id_index"]
+  }
+}
+
+Table "password_reset_tokens" {
+  "email" varchar(255) [pk, not null]
+  "token" varchar(255) [not null]
+  "created_at" timestamp
+}
+
+Table "permissions" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "name" varchar(100) [not null]
+  "slug" varchar(120) [unique, not null]
+  "description" varchar(255)
+  "created_at" timestamp
+  "updated_at" timestamp
+}
+
+Table "purchase_order_items" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "purchase_order_id" "bigint unsigned" [not null]
+  "description" varchar(255) [not null]
+  "quantity" decimal(15,4) [not null]
+  "unit_price" decimal(15,4) [not null]
+  "total_amount" decimal(15,2) [not null]
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, purchase_order_id) [type: btree, name: "purchase_order_items_company_order_index"]
+    (company_id, id) [unique, name: "purchase_order_items_company_id_unique"]
+  }
+}
+
+Table "purchase_orders" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "supplier_id" "bigint unsigned" [not null]
+  "order_number" varchar(50) [not null]
+  "issue_date" date [not null]
+  "expected_delivery_date" date
+  "total_amount" decimal(15,2) [not null]
+  "status" varchar(20) [not null, default: 'draft']
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, status) [type: btree, name: "purchase_orders_company_status_index"]
+    (company_id, id) [unique, name: "purchase_orders_company_id_unique"]
+    (company_id, order_number) [unique, name: "purchase_orders_company_number_unique"]
+  }
+}
+
+Table "reconciliation_discrepancies" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "reconciliation_id" "bigint unsigned" [not null]
+  "reconciliation_item_id" "bigint unsigned"
+  "rule_code" varchar(100) [not null]
+  "type" varchar(50) [not null]
+  "severity" varchar(20) [not null]
+  "status" varchar(30) [not null, default: 'open']
+  "description" text [not null]
+  "expected_value" text
+  "actual_value" text
+  "resolution_notes" text
+  "resolved_by_user_id" "bigint unsigned"
+  "resolved_at" timestamp
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (severity, reconciliation_id, company_id) [type: btree, name: "reconciliation_discrepancies_severity_index"]
+    (company_id, reconciliation_id, status) [type: btree, name: "reconciliation_discrepancies_status_index"]
+    (company_id, id) [unique, name: "reconciliation_discrepancies_company_id_unique"]
+  }
+}
+
+Table "reconciliation_groups" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "reconciliation_id" "bigint unsigned" [not null]
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, id, reconciliation_id) [unique, name: "reconciliation_groups_company_id_id_reconciliation_id_unique"]
+  }
+}
+
+Table "reconciliation_items" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "reconciliation_id" "bigint unsigned" [not null]
+  "reconciliation_group_id" "bigint unsigned" [not null]
+  "purchase_order_id" "bigint unsigned"
+  "nfse_document_id" "bigint unsigned"
+  "boleto_document_id" "bigint unsigned"
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (company_id, reconciliation_group_id, reconciliation_id) [type: btree, name: "reconciliation_items_group_reconciliation_idx"]
+    (company_id, reconciliation_id, boleto_document_id) [unique, name: "reconciliation_items_boleto_unique"]
+    (company_id, id, reconciliation_id) [unique, name: "reconciliation_items_company_id_reconciliation_unique"]
+    (company_id, id) [unique, name: "reconciliation_items_company_id_unique"]
+    (company_id, reconciliation_id, nfse_document_id) [unique, name: "reconciliation_items_nfse_unique"]
+    (company_id, reconciliation_id, purchase_order_id) [unique, name: "reconciliation_items_order_unique"]
+  }
+}
+
+Table "reconciliations" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "status" varchar(20) [not null, default: 'pending']
+  "result" varchar(30)
+  "started_at" timestamp
+  "completed_at" timestamp
+  "created_at" timestamp
+  "updated_at" timestamp
+
+
+  Indexes {
+    (company_id, created_at) [type: btree, name: "reconciliations_company_created_at_index"]
+    (company_id, status) [type: btree, name: "reconciliations_company_status_index"]
+    (company_id, id) [unique, name: "reconciliations_company_id_unique"]
+  }
+}
+
+Table "role_permissions" {
+  "role_id" "bigint unsigned" [not null]
+  "permission_id" "bigint unsigned" [not null]
+
+  Indexes {
+    (role_id, permission_id) [pk, name: "PRIMARY"]
+  }
+}
+
+Table "roles" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "name" varchar(100) [not null]
+  "slug" varchar(100) [unique, not null]
+  "description" varchar(255)
+  "created_at" timestamp
+  "updated_at" timestamp
+}
+
+Table "sessions" {
+  "id" varchar(255) [pk, not null]
+  "user_id" "bigint unsigned"
+  "ip_address" varchar(45)
+  "user_agent" text
+  "payload" longtext [not null]
+  "last_activity" int [not null]
+
+  Indexes {
+    last_activity [type: btree, name: "sessions_last_activity_index"]
+    user_id [type: btree, name: "sessions_user_id_index"]
+  }
+}
+
+Table "suppliers" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "company_id" "bigint unsigned" [not null]
+  "legal_name" varchar(255) [not null]
+  "trade_name" varchar(255)
+  "document_number" varchar(14) [not null]
+  "email" varchar(255)
+  "phone" varchar(20)
+  "address" varchar(500)
+  "is_active" tinyint(1) [not null, default: 1]
+  "created_at" timestamp
+  "updated_at" timestamp
+
+  Indexes {
+    (company_id, is_active) [type: btree, name: "suppliers_company_active_index"]
+    (company_id, document_number) [unique, name: "suppliers_company_document_unique"]
+    (company_id, id) [unique, name: "suppliers_company_id_unique"]
+  }
+}
+
+Table "users" {
+  "id" "bigint unsigned" [pk, not null, increment]
+  "name" varchar(255) [not null]
+  "email" varchar(255) [unique, not null]
+  "email_verified_at" timestamp
+  "password" varchar(255) [not null]
+  "is_active" tinyint(1) [not null, default: 1]
+  "remember_token" varchar(100)
+  "created_at" timestamp
+  "updated_at" timestamp
+}
+
+Ref "approvals_company_id_foreign":"companies"."id" <? "approvals"."company_id" [delete: restrict]
+
+Ref "approvals_company_id_decided_by_user_id_foreign":"memberships".("company_id", "user_id") ?<? "approvals".("company_id", "decided_by_user_id") [delete: restrict]
+
+Ref "approvals_company_id_requested_by_user_id_foreign":"memberships".("company_id", "user_id") <? "approvals".("company_id", "requested_by_user_id") [delete: restrict]
+
+Ref "approvals_company_id_reconciliation_id_foreign":"reconciliations".("company_id", "id") - "approvals".("company_id", "reconciliation_id") [delete: restrict]
+
+Ref "audit_logs_company_id_foreign":"companies"."id" <? "audit_logs"."company_id" [delete: restrict]
+
+Ref "audit_logs_company_id_user_id_foreign":"memberships".("company_id", "user_id") ?<? "audit_logs".("company_id", "user_id") [delete: restrict]
+
+Ref "boleto_documents_company_id_foreign":"companies"."id" <? "boleto_documents"."company_id" [delete: restrict]
+
+Ref "boleto_documents_document_type_foreign":"documents".("company_id", "id", "document_type") <? "boleto_documents".("company_id", "document_id", "document_type") [delete: restrict]
+
+Ref "document_versions_company_document_foreign":"documents".("company_id", "id") <? "document_versions".("company_id", "document_id") [delete: restrict]
+
+Ref "document_versions_company_id_foreign":"companies"."id" <? "document_versions"."company_id" [delete: restrict]
+
+Ref "document_versions_company_uploader_foreign":"memberships".("company_id", "user_id") ?<? "document_versions".("company_id", "uploaded_by_user_id") [delete: restrict]
+
+Ref "documents_company_id_foreign":"companies"."id" <? "documents"."company_id" [delete: restrict]
+
+Ref "documents_company_supplier_foreign":"suppliers".("company_id", "id") ?<? "documents".("company_id", "supplier_id") [delete: restrict]
+
+Ref "memberships_company_id_foreign":"companies"."id" <? "memberships"."company_id" [delete: restrict]
+
+Ref "memberships_role_id_foreign":"roles"."id" <? "memberships"."role_id" [delete: restrict]
+
+Ref "memberships_user_id_foreign":"users"."id" <? "memberships"."user_id" [delete: restrict]
+
+Ref "nfse_documents_company_id_foreign":"companies"."id" <? "nfse_documents"."company_id" [delete: restrict]
+
+Ref "nfse_documents_document_type_foreign":"documents".("company_id", "id", "document_type") <? "nfse_documents".("company_id", "document_id", "document_type") [delete: restrict]
+
+Ref "notifications_company_id_foreign":"companies"."id" <? "notifications"."company_id" [delete: restrict]
+
+Ref "purchase_order_items_company_id_foreign":"companies"."id" <? "purchase_order_items"."company_id" [delete: restrict]
+
+Ref "purchase_order_items_company_order_foreign":"purchase_orders".("company_id", "id") <? "purchase_order_items".("company_id", "purchase_order_id") [delete: restrict]
+
+Ref "purchase_orders_company_id_foreign":"companies"."id" <? "purchase_orders"."company_id" [delete: restrict]
+
+Ref "purchase_orders_company_supplier_foreign":"suppliers".("company_id", "id") <? "purchase_orders".("company_id", "supplier_id") [delete: restrict]
+
+Ref "reconciliation_discrepancies_company_id_foreign":"companies"."id" <? "reconciliation_discrepancies"."company_id" [delete: restrict]
+
+Ref "reconciliation_discrepancies_item_foreign":"reconciliation_items".("company_id", "id", "reconciliation_id") ?<? "reconciliation_discrepancies".("company_id", "reconciliation_item_id", "reconciliation_id") [delete: restrict]
+
+Ref "reconciliation_discrepancies_reconciliation_foreign":"reconciliations".("company_id", "id") <? "reconciliation_discrepancies".("company_id", "reconciliation_id") [delete: restrict]
+
+Ref "reconciliation_discrepancies_resolved_by_foreign":"memberships".("company_id", "user_id") ?<? "reconciliation_discrepancies".("company_id", "resolved_by_user_id") [delete: restrict]
+
+Ref "reconciliation_groups_company_fk":"companies"."id" <? "reconciliation_groups"."company_id" [delete: restrict]
+
+Ref "reconciliation_groups_company_reconciliation_fk":"reconciliations".("company_id", "id") <? "reconciliation_groups".("company_id", "reconciliation_id") [delete: restrict]
+
+Ref "reconciliation_items_boleto_foreign":"boleto_documents".("company_id", "id") ?<? "reconciliation_items".("company_id", "boleto_document_id") [delete: restrict]
+
+Ref "reconciliation_items_reconciliation_foreign":"reconciliations".("company_id", "id") <? "reconciliation_items".("company_id", "reconciliation_id") [delete: restrict]
+
+Ref "reconciliation_items_purchase_order_foreign":"purchase_orders".("company_id", "id") ?<? "reconciliation_items".("company_id", "purchase_order_id") [delete: restrict]
+
+Ref "reconciliation_items_nfse_foreign":"nfse_documents".("company_id", "id") ?<? "reconciliation_items".("company_id", "nfse_document_id") [delete: restrict]
+
+Ref "reconciliation_items_company_id_foreign":"companies"."id" <? "reconciliation_items"."company_id" [delete: restrict]
+
+Ref "reconciliation_items_company_group_reconciliation_fk":"reconciliation_groups".("company_id", "id", "reconciliation_id") <? "reconciliation_items".("company_id", "reconciliation_group_id", "reconciliation_id") [delete: restrict]
+
+Ref "reconciliations_company_id_foreign":"companies"."id" <? "reconciliations"."company_id" [delete: restrict]
+
+Ref "role_permissions_permission_id_foreign":"permissions"."id" <? "role_permissions"."permission_id" [delete: cascade]
+
+Ref "role_permissions_role_id_foreign":"roles"."id" <? "role_permissions"."role_id" [delete: cascade]
+
+Ref "suppliers_company_id_foreign":"companies"."id" <? "suppliers"."company_id" [delete: restrict]
